@@ -1,4 +1,6 @@
 venv/
-Data/
-Notebooks/
-components/
+.env
+__pycache__/
+.pytest_cache/
+*.pyc
+.ipynb_checkpoints/
