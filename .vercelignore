@@ -1,0 +1,13 @@
+.git
+.pytest_cache
+__pycache__
+*.pyc
+venv
+.env
+tests
+notebooks
+data
+requirements-dev.txt
+render.yaml
+Project Plan.txt
+Folder Structure.txt

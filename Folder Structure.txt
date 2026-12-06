@@ -1,13 +1,33 @@
 truthlens/
+├── api/
+│   └── index.py             # Vercel serverless ASGI entrypoint
 ├── app/
-│   ├── main.py              # FastAPI app
-│   ├── models/              # ML models
-│   ├── services/            # Business logic
-│   ├── database/            # DB connections
-│   └── utils/               # Helper functions
-├── frontend/                # React/HTML files
-├── data/                    # Datasets
-├── notebooks/               # Jupyter notebooks
-├── tests/                   # Test files
-├── requirements.txt
+│   ├── main.py              # FastAPI application & API endpoints
+│   ├── ml/
+│   │   ├── features.py      # Custom scikit-learn transformers (TextCleaner, StylometricTransformer)
+│   │   └── train.py         # End-to-end training, 5-fold CV & export pipeline
+│   ├── models/
+│   │   ├── credibility_pipeline.joblib
+│   │   ├── bias_pipeline.joblib
+│   │   └── model_metadata.json
+│   ├── nltk_data/
+│   │   └── sentiment/       # Bundled offline VADER lexicon
+│   ├── services/
+│   │   └── analyzer.py      # Core ML inference & linear feature explainability
+│   └── utils/
+│       └── text_processor.py
+├── data/
+│   ├── generate_data.py     # Deterministic multi-domain corpus generator
+│   ├── news_dataset.csv     # Deduplicated Real/Fake corpus (1,200 samples)
+│   └── bias_dataset.csv     # Deduplicated Left/Center/Right corpus (1,200 samples)
+├── frontend/
+│   └── index.html           # Dark glassmorphic ML dashboard UI
+├── notebooks/
+│   └── model_training.ipynb # Pipeline training & evaluation walkthrough
+├── tests/
+│   └── test_app.py          # Unit, API, Vercel entrypoint & ML roundtrip tests
+├── render.yaml              # Render Blueprint configuration
+├── vercel.json              # Vercel serverless routing & bundling config
+├── requirements.txt         # Slim production Core ML + FastAPI dependencies
+├── requirements-dev.txt     # Development & testing dependencies
 └── README.md

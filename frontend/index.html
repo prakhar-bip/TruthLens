@@ -3,32 +3,33 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="TruthLens - Advanced AI and machine learning news credibility, sentiment, and political bias analyzer.">
-    <title>TruthLens | AI News Credibility & Bias Analyzer</title>
-    <!-- Google Fonts -->
+    <meta name="description" content="TruthLens - Core Machine Learning news credibility, political bias, sentiment, and feature explainability analyzer.">
+    <title>TruthLens | Core ML News Credibility & Bias Analyzer</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg-dark: #080c16;
-            --bg-glow: radial-gradient(circle at 50% 50%, #151e36 0%, #080c16 80%);
-            --card-bg: rgba(18, 25, 41, 0.6);
-            --card-border: rgba(255, 255, 255, 0.07);
-            --card-glow: rgba(0, 242, 254, 0.03);
-            
+            --bg-glow: radial-gradient(circle at 50% 0%, #151e36 0%, #080c16 75%);
+            --card-bg: rgba(18, 25, 41, 0.65);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --card-glow: rgba(0, 242, 254, 0.04);
+
             --accent-cyan: #00f2fe;
+            --accent-blue: #4facfe;
             --accent-purple: #9d4edd;
             --accent-gradient: linear-gradient(135deg, #00f2fe 0%, #4facfe 50%, #9d4edd 100%);
-            
+
             --text-primary: #f3f4f6;
             --text-secondary: #9ca3af;
             --text-muted: #6b7280;
-            
+
             --color-real: #00f2fe;
             --color-fake: #ff007f;
             --color-neutral: #f59e0b;
-            
+            --color-green: #10b981;
+
             --transition-smooth: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
@@ -49,36 +50,71 @@
             align-items: center;
             justify-content: flex-start;
             overflow-x: hidden;
-            padding: 2rem 1rem;
+            padding: 2rem 1rem 3rem;
         }
 
         header {
             text-align: center;
-            margin-bottom: 2.5rem;
+            margin-bottom: 2rem;
             animation: fadeInDown 0.8s ease;
+        }
+
+        .badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.35rem 0.9rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            background: rgba(0, 242, 254, 0.1);
+            color: var(--accent-cyan);
+            border: 1px solid rgba(0, 242, 254, 0.25);
+            margin-bottom: 0.9rem;
         }
 
         h1 {
             font-family: 'Outfit', sans-serif;
-            font-size: 2.8rem;
+            font-size: 2.9rem;
             font-weight: 800;
             letter-spacing: -0.03em;
             background: var(--accent-gradient);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.55rem;
         }
 
         header p {
             color: var(--text-secondary);
-            font-size: 1.1rem;
+            font-size: 1.03rem;
             font-weight: 300;
-            max-width: 500px;
+            max-width: 640px;
+            line-height: 1.55;
+            margin: 0 auto;
+        }
+
+        .telemetry-strip {
+            margin-top: 1rem;
+            display: inline-flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.6rem;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+
+        .telemetry-chip {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 0.3rem 0.7rem;
         }
 
         main {
             width: 100%;
-            max-width: 960px;
+            max-width: 980px;
             display: flex;
             flex-direction: column;
             gap: 2rem;
@@ -91,7 +127,7 @@
             -webkit-backdrop-filter: blur(20px);
             border: 1px solid var(--card-border);
             border-radius: 24px;
-            padding: 2.5rem;
+            padding: 2.2rem;
             box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
             position: relative;
             overflow: hidden;
@@ -101,10 +137,7 @@
         .glass-card::before {
             content: '';
             position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
+            inset: 0;
             background: radial-gradient(circle at 100% 0%, var(--card-glow) 0%, transparent 70%);
             pointer-events: none;
         }
@@ -113,7 +146,15 @@
         .input-group {
             display: flex;
             flex-direction: column;
-            gap: 1.2rem;
+            gap: 1.1rem;
+        }
+
+        .input-header-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.8rem;
         }
 
         label {
@@ -123,10 +164,35 @@
             color: var(--text-primary);
         }
 
+        .sample-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .sample-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--card-border);
+            color: var(--text-secondary);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.78rem;
+            font-weight: 500;
+            padding: 0.4rem 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .sample-btn:hover {
+            color: var(--text-primary);
+            border-color: var(--accent-cyan);
+            background: rgba(0, 242, 254, 0.08);
+        }
+
         textarea {
             width: 100%;
             min-height: 220px;
-            background: rgba(8, 12, 22, 0.6);
+            background: rgba(8, 12, 22, 0.65);
             border: 1px solid var(--card-border);
             border-radius: 16px;
             padding: 1.2rem;
@@ -142,13 +208,21 @@
         textarea:focus {
             border-color: var(--accent-cyan);
             box-shadow: 0 0 15px rgba(0, 242, 254, 0.15);
-            background: rgba(8, 12, 22, 0.8);
+            background: rgba(8, 12, 22, 0.85);
         }
 
-        .btn-container {
+        .input-footer {
             display: flex;
-            justify-content: flex-end;
-            margin-top: 0.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 0.3rem;
+        }
+
+        .char-counter {
+            font-size: 0.8rem;
+            color: var(--text-muted);
         }
 
         .glow-btn {
@@ -157,32 +231,30 @@
             border-radius: 14px;
             color: #ffffff;
             font-family: 'Outfit', sans-serif;
-            font-size: 1.05rem;
+            font-size: 1.02rem;
             font-weight: 600;
-            padding: 1rem 2.2rem;
+            padding: 0.95rem 2.1rem;
             cursor: pointer;
             transition: var(--transition-smooth);
-            position: relative;
             box-shadow: 0 4px 15px rgba(0, 242, 254, 0.25);
-            overflow: hidden;
             display: flex;
             align-items: center;
-            gap: 0.8rem;
+            gap: 0.75rem;
         }
 
-        .glow-btn:hover {
+        .glow-btn:hover:not(:disabled) {
             transform: translateY(-2px);
             box-shadow: 0 8px 25px rgba(0, 242, 254, 0.4), 0 0 15px rgba(157, 78, 221, 0.3);
         }
 
-        .glow-btn:active {
-            transform: translateY(1px);
+        .glow-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
         }
 
-        /* Loading Spinner */
         .spinner {
-            width: 20px;
-            height: 20px;
+            width: 18px;
+            height: 18px;
             border: 2.5px solid rgba(255, 255, 255, 0.3);
             border-radius: 50%;
             border-top-color: #ffffff;
@@ -194,48 +266,47 @@
         .results-container {
             display: none;
             flex-direction: column;
-            gap: 2rem;
+            gap: 1.75rem;
         }
 
         .results-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 1.5rem;
+            gap: 1.4rem;
         }
 
-        @media (max-width: 820px) {
+        @media (max-width: 840px) {
             .results-grid {
                 grid-template-columns: 1fr;
             }
         }
 
         .mini-card {
-            background: rgba(22, 29, 49, 0.45);
+            background: rgba(22, 29, 49, 0.5);
             border: 1px solid var(--card-border);
             border-radius: 20px;
-            padding: 1.8rem;
+            padding: 1.7rem;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             text-align: center;
-            position: relative;
         }
 
         .mini-card h3 {
             font-family: 'Outfit', sans-serif;
-            font-size: 1rem;
+            font-size: 0.95rem;
             color: var(--text-secondary);
-            margin-bottom: 1.2rem;
+            margin-bottom: 1.1rem;
             text-transform: uppercase;
-            letter-spacing: 0.05em;
+            letter-spacing: 0.06em;
         }
 
-        /* Truth Score Radial Gauge */
+        /* Gauge */
         .gauge-container {
             position: relative;
-            width: 140px;
-            height: 140px;
+            width: 138px;
+            height: 138px;
         }
 
         .gauge-svg {
@@ -244,7 +315,7 @@
 
         .gauge-bg {
             fill: none;
-            stroke: rgba(255, 255, 255, 0.05);
+            stroke: rgba(255, 255, 255, 0.06);
             stroke-width: 10;
         }
 
@@ -255,7 +326,7 @@
             stroke-dasharray: 377;
             stroke-dashoffset: 377;
             stroke-linecap: round;
-            transition: stroke-dashoffset 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: stroke-dashoffset 1.2s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .gauge-text {
@@ -275,27 +346,31 @@
         }
 
         .verdict-badge {
-            margin-top: 1rem;
-            padding: 0.4rem 1.2rem;
+            margin-top: 0.9rem;
+            padding: 0.38rem 1.15rem;
             border-radius: 30px;
             font-family: 'Outfit', sans-serif;
             font-size: 0.85rem;
             font-weight: 700;
-            letter-spacing: 0.02em;
+            letter-spacing: 0.03em;
         }
 
         .badge-real {
             background: rgba(0, 242, 254, 0.12);
             color: var(--color-real);
             border: 1px solid rgba(0, 242, 254, 0.3);
-            box-shadow: 0 0 10px rgba(0, 242, 254, 0.1);
         }
 
         .badge-fake {
             background: rgba(255, 0, 127, 0.12);
             color: var(--color-fake);
             border: 1px solid rgba(255, 0, 127, 0.3);
-            box-shadow: 0 0 10px rgba(255, 0, 127, 0.1);
+        }
+
+        .sub-prob-line {
+            margin-top: 0.6rem;
+            font-size: 0.78rem;
+            color: var(--text-muted);
         }
 
         /* Sentiment Card */
@@ -303,7 +378,7 @@
             width: 100%;
             display: flex;
             flex-direction: column;
-            gap: 0.8rem;
+            gap: 0.75rem;
         }
 
         .sentiment-row {
@@ -313,28 +388,23 @@
             font-size: 0.85rem;
         }
 
-        .sentiment-label {
-            color: var(--text-secondary);
-        }
-
-        .sentiment-val {
-            font-weight: 600;
-        }
+        .sentiment-label { color: var(--text-secondary); }
+        .sentiment-val { font-weight: 600; }
 
         .progress-track {
             width: 100%;
             height: 6px;
-            background: rgba(255, 255, 255, 0.05);
+            background: rgba(255, 255, 255, 0.06);
             border-radius: 10px;
             overflow: hidden;
-            margin-top: 3px;
+            margin-top: 4px;
         }
 
         .progress-fill {
             height: 100%;
             border-radius: 10px;
             width: 0%;
-            transition: width 1.2s ease;
+            transition: width 1s ease;
         }
 
         .fill-pos { background: var(--accent-cyan); }
@@ -342,17 +412,17 @@
         .fill-neg { background: var(--color-fake); }
 
         .sentiment-badge {
-            margin-bottom: 1.2rem;
-            padding: 0.4rem 1rem;
+            margin-bottom: 1.1rem;
+            padding: 0.35rem 0.95rem;
             border-radius: 12px;
             font-weight: 600;
             font-size: 0.8rem;
         }
 
-        /* Political Bias Card */
+        /* Bias Card */
         .bias-indicator {
             width: 100%;
-            margin-top: 1rem;
+            margin-top: 0.6rem;
         }
 
         .bias-slider-track {
@@ -360,7 +430,7 @@
             background: linear-gradient(to right, #3b82f6 0%, #9ca3af 50%, #ef4444 100%);
             border-radius: 10px;
             position: relative;
-            margin-bottom: 1.2rem;
+            margin-bottom: 1rem;
         }
 
         .bias-pointer {
@@ -374,152 +444,249 @@
             left: 50%;
             transform: translate(-50%, -50%);
             box-shadow: 0 0 10px rgba(157, 78, 221, 0.8);
-            transition: left 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: left 1.2s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .bias-labels {
             display: flex;
             justify-content: space-between;
-            width: 100%;
             font-size: 0.75rem;
             color: var(--text-muted);
             font-weight: 600;
         }
 
         .bias-percentage-text {
-            font-size: 0.9rem;
+            font-size: 0.92rem;
             color: var(--text-primary);
             font-weight: 600;
-            margin-top: 0.8rem;
+            margin-top: 0.9rem;
         }
 
-        /* AI Breakdown Section */
-        .ai-breakdown-section {
-            background: rgba(22, 29, 49, 0.35);
+        .bias-breakdown-row {
+            margin-top: 0.7rem;
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+
+        /* ML Insights Section */
+        .ml-section {
+            background: rgba(22, 29, 49, 0.4);
             border: 1px solid var(--card-border);
             border-radius: 20px;
-            padding: 2.2rem;
+            padding: 2rem;
         }
 
-        .ai-header {
+        .ml-header {
             display: flex;
             align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
             gap: 0.8rem;
             margin-bottom: 1.5rem;
             border-bottom: 1px solid var(--card-border);
-            padding-bottom: 0.8rem;
+            padding-bottom: 0.9rem;
         }
 
-        .ai-header svg {
-            width: 24px;
-            height: 24px;
+        .ml-header-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .ml-header svg {
+            width: 22px;
+            height: 22px;
             fill: var(--accent-cyan);
         }
 
-        .ai-header h3 {
+        .ml-header h3 {
             font-family: 'Outfit', sans-serif;
-            font-size: 1.3rem;
+            font-size: 1.25rem;
             font-weight: 600;
         }
 
-        .ai-content {
-            display: flex;
-            flex-direction: column;
-            gap: 1.8rem;
+        .ml-engine-tag {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--card-border);
+            padding: 0.3rem 0.7rem;
+            border-radius: 8px;
         }
 
-        .ai-block h4 {
+        .ml-content {
+            display: flex;
+            flex-direction: column;
+            gap: 1.7rem;
+        }
+
+        .ml-block h4 {
             font-family: 'Outfit', sans-serif;
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             color: var(--accent-cyan);
-            margin-bottom: 0.5rem;
+            margin-bottom: 0.65rem;
             text-transform: uppercase;
             letter-spacing: 0.05em;
         }
 
-        .ai-block p {
-            font-size: 0.95rem;
+        .ml-block p {
+            font-size: 0.94rem;
             line-height: 1.6;
             color: var(--text-secondary);
         }
 
-        .claims-list {
-            display: flex;
-            flex-direction: column;
-            gap: 0.8rem;
-            margin-top: 0.5rem;
+        .signals-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.2rem;
         }
 
-        .claim-item {
-            background: rgba(8, 12, 22, 0.4);
+        @media (max-width: 720px) {
+            .signals-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .signal-panel {
+            background: rgba(8, 12, 22, 0.45);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            padding: 1rem 1.1rem;
+        }
+
+        .signal-panel-title {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+        }
+
+        .token-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .token-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.8rem;
+            padding: 0.32rem 0.65rem;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .pill-real {
+            background: rgba(0, 242, 254, 0.1);
+            color: var(--color-real);
+            border: 1px solid rgba(0, 242, 254, 0.25);
+        }
+
+        .pill-fake {
+            background: rgba(255, 0, 127, 0.1);
+            color: var(--color-fake);
+            border: 1px solid rgba(255, 0, 127, 0.25);
+        }
+
+        .pill-bias {
+            background: rgba(157, 78, 221, 0.14);
+            color: #d8b4fe;
+            border: 1px solid rgba(157, 78, 221, 0.3);
+        }
+
+        .stylometry-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.8rem;
+        }
+
+        @media (max-width: 760px) {
+            .stylometry-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .metric-box {
+            background: rgba(8, 12, 22, 0.45);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 0.85rem;
+        }
+
+        .metric-box-label {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 0.35rem;
+        }
+
+        .metric-box-value {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .sentences-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .sentence-item {
+            background: rgba(8, 12, 22, 0.45);
             border-left: 3.5px solid var(--accent-purple);
             border-radius: 0 10px 10px 0;
-            padding: 0.8rem 1.2rem;
+            padding: 0.85rem 1.1rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 1rem;
         }
 
-        .claim-text {
-            font-size: 0.9rem;
+        .sentence-text {
+            font-size: 0.88rem;
             line-height: 1.5;
             color: var(--text-primary);
         }
 
-        .claim-status {
-            font-size: 0.75rem;
+        .centrality-badge {
+            font-size: 0.72rem;
             font-weight: 700;
-            padding: 0.25rem 0.8rem;
+            padding: 0.25rem 0.65rem;
             border-radius: 20px;
-            text-transform: uppercase;
+            white-space: nowrap;
+            background: rgba(79, 172, 254, 0.12);
+            color: var(--accent-blue);
+            border: 1px solid rgba(79, 172, 254, 0.28);
         }
 
-        .status-verified {
-            background: rgba(0, 242, 254, 0.1);
-            color: var(--color-real);
-            border: 1px solid rgba(0, 242, 254, 0.2);
-        }
-
-        .status-suspicious {
-            background: rgba(245, 158, 11, 0.1);
-            color: var(--color-neutral);
-            border: 1px solid rgba(245, 158, 11, 0.2);
-        }
-
-        .status-unverified {
-            background: rgba(255, 0, 127, 0.1);
-            color: var(--color-fake);
-            border: 1px solid rgba(255, 0, 127, 0.2);
-        }
-
-        .markers-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 0.6rem;
-            margin-top: 0.5rem;
-        }
-
-        .marker-item {
+        .flags-list {
             display: flex;
-            align-items: flex-start;
-            gap: 0.6rem;
-            font-size: 0.9rem;
-            color: var(--text-secondary);
-            line-height: 1.4;
+            flex-direction: column;
+            gap: 0.55rem;
         }
 
-        .marker-item svg {
-            width: 18px;
-            height: 18px;
-            margin-top: 2px;
+        .flag-item {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+        }
+
+        .flag-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
             flex-shrink: 0;
         }
 
         .btn-back-container {
             display: flex;
             justify-content: flex-start;
-            margin-top: 1rem;
         }
 
         .btn-outline {
@@ -530,80 +697,64 @@
             font-family: 'Outfit', sans-serif;
             font-size: 0.95rem;
             font-weight: 600;
-            padding: 0.8rem 1.8rem;
+            padding: 0.75rem 1.6rem;
             cursor: pointer;
             transition: var(--transition-smooth);
             display: flex;
             align-items: center;
-            gap: 0.6rem;
+            gap: 0.55rem;
         }
 
         .btn-outline:hover {
             color: var(--text-primary);
             border-color: var(--text-secondary);
-            background: rgba(255, 255, 255, 0.02);
+            background: rgba(255, 255, 255, 0.03);
         }
 
-        /* Animations */
         @keyframes spin {
             100% { transform: rotate(360deg); }
         }
 
         @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(25px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
         @keyframes fadeInDown {
-            from {
-                opacity: 0;
-                transform: translateY(-20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: var(--bg-dark);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(255, 255, 255, 0.2);
+            from { opacity: 0; transform: translateY(-18px); }
+            to { opacity: 1; transform: translateY(0); }
         }
     </style>
 </head>
 <body>
-
     <header>
+        <div class="badge-pill">Pure Core ML &bull; Scikit-Learn + VADER &bull; Zero LLMs</div>
         <h1 id="logo">TruthLens</h1>
-        <p>Analyze articles instantly for credibility rating, political bias, sentiment distribution, and key factual claims.</p>
+        <p>Classical machine learning pipeline for news credibility scoring, political bias detection, sentiment polarity, and feature-level model explainability.</p>
+        <div class="telemetry-strip" id="telemetry-strip">
+            <span class="telemetry-chip">Loading ML pipeline metrics...</span>
+        </div>
     </header>
 
     <main>
         <!-- INPUT VIEW -->
         <section id="input-view" class="glass-card">
             <div class="input-group">
-                <label for="article-input" id="input-label">Paste News Article / Text</label>
-                <textarea id="article-input" placeholder="Paste the full body text of the article here (minimum 10 characters)..." required></textarea>
-                <div class="btn-container">
+                <div class="input-header-row">
+                    <label for="article-input">Paste News Article / Text</label>
+                    <div class="sample-buttons">
+                        <button type="button" class="sample-btn" onclick="loadSample('real')">Sample: Real News</button>
+                        <button type="button" class="sample-btn" onclick="loadSample('fake')">Sample: Misinformation</button>
+                        <button type="button" class="sample-btn" onclick="loadSample('left')">Sample: Left Lean</button>
+                        <button type="button" class="sample-btn" onclick="loadSample('right')">Sample: Right Lean</button>
+                    </div>
+                </div>
+                <textarea id="article-input" placeholder="Paste the full body text of an article here (minimum 10 characters)..." oninput="updateCharCount()"></textarea>
+                <div class="input-footer">
+                    <span class="char-counter" id="char-counter">0 characters</span>
                     <button id="analyze-btn" class="glow-btn" onclick="submitAnalysis()">
                         <span class="spinner" id="btn-spinner"></span>
-                        <span id="btn-text">Analyze Article</span>
+                        <span id="btn-text">Run ML Analysis</span>
                         <svg id="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="22" y1="2" x2="11" y2="13"></line>
                             <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
@@ -621,16 +772,16 @@
                         <line x1="19" y1="12" x2="5" y2="12"></line>
                         <polyline points="12 19 5 12 12 5"></polyline>
                     </svg>
-                    Try Another Article
+                    Analyze Another Article
                 </button>
             </div>
 
             <div class="results-grid">
                 <!-- Truth Score Radial Gauge -->
                 <div class="mini-card">
-                    <h3 id="score-card-title">Truth Score</h3>
+                    <h3>Credibility Score</h3>
                     <div class="gauge-container">
-                        <svg class="gauge-svg" width="140" height="140" viewBox="0 0 140 140">
+                        <svg class="gauge-svg" width="138" height="138" viewBox="0 0 140 140">
                             <defs>
                                 <linearGradient id="gauge-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
                                     <stop offset="0%" stop-color="#00f2fe" />
@@ -646,14 +797,14 @@
                         </div>
                     </div>
                     <span class="verdict-badge" id="verdict-badge">REAL</span>
+                    <div class="sub-prob-line" id="cred-probs-line">Real: --% &bull; Fake: --%</div>
                 </div>
 
                 <!-- Sentiment Card -->
                 <div class="mini-card">
-                    <h3 id="sentiment-card-title">Sentiment split</h3>
-                    <span class="sentiment-badge" id="sentiment-badge" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">NEUTRAL</span>
+                    <h3>Sentiment (VADER)</h3>
+                    <span class="sentiment-badge" id="sentiment-badge">NEUTRAL</span>
                     <div class="sentiment-bar-container">
-                        <!-- Positive -->
                         <div>
                             <div class="sentiment-row">
                                 <span class="sentiment-label">Positive</span>
@@ -663,7 +814,6 @@
                                 <div class="progress-fill fill-pos" id="sent-pos-fill"></div>
                             </div>
                         </div>
-                        <!-- Neutral -->
                         <div>
                             <div class="sentiment-row">
                                 <span class="sentiment-label">Neutral</span>
@@ -673,7 +823,6 @@
                                 <div class="progress-fill fill-neu" id="sent-neu-fill"></div>
                             </div>
                         </div>
-                        <!-- Negative -->
                         <div>
                             <div class="sentiment-row">
                                 <span class="sentiment-label">Negative</span>
@@ -684,11 +833,12 @@
                             </div>
                         </div>
                     </div>
+                    <div class="sub-prob-line" id="sent-compound-line">Compound: 0.00</div>
                 </div>
 
                 <!-- Political Bias Card -->
                 <div class="mini-card">
-                    <h3 id="bias-card-title">Political Lean</h3>
+                    <h3>Political Lean</h3>
                     <div class="bias-indicator">
                         <div class="bias-slider-track">
                             <div class="bias-pointer" id="bias-pointer"></div>
@@ -700,41 +850,55 @@
                         </div>
                     </div>
                     <span class="bias-percentage-text" id="bias-badge">CENTER (33.4%)</span>
+                    <div class="bias-breakdown-row" id="bias-probs-line">L: --% &bull; C: --% &bull; R: --%</div>
                 </div>
             </div>
 
-            <!-- AI Detailed Report -->
-            <div class="glass-card ai-breakdown-section">
-                <div class="ai-header">
-                    <!-- Sparkles Icon -->
-                    <svg viewBox="0 0 24 24">
-                        <path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7zm2.85 11.1l-.85.6V16H10v-2.3l-.85-.6C7.8 12.16 7 10.63 7 9c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.63-.8 3.16-2.15 4.1z"></path>
-                    </svg>
-                    <h3>AI Detailed Report & Breakdown</h3>
+            <!-- Core ML Explainability & Linguistic Telemetry -->
+            <div class="glass-card ml-section">
+                <div class="ml-header">
+                    <div class="ml-header-left">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M3 3h18v2H3V3zm2 4h14v2H5V7zm-2 4h18v2H3v-2zm4 4h10v2H7v-2zm-4 4h18v2H3v-2z"></path>
+                        </svg>
+                        <h3>ML Explainability &amp; Linguistic Telemetry</h3>
+                    </div>
+                    <span class="ml-engine-tag" id="ml-engine-tag">Scikit-Learn Pipeline</span>
                 </div>
-                <div class="ai-content">
-                    <div class="ai-block">
-                        <h4>Executive Summary</h4>
-                        <p id="ai-summary">Analyzing...</p>
+
+                <div class="ml-content">
+                    <div class="ml-block">
+                        <h4>Pipeline Summary</h4>
+                        <p id="ml-pipeline-summary">Running inference...</p>
                     </div>
 
-                    <div class="ai-block">
-                        <h4>Factual Claims Verified</h4>
-                        <div class="claims-list" id="ai-claims-list">
-                            <!-- Claims added dynamically -->
+                    <div class="ml-block">
+                        <h4>Top Predictive Feature Weights (TF-IDF &times; Linear Coefficients)</h4>
+                        <div class="signals-grid">
+                            <div class="signal-panel">
+                                <div class="signal-panel-title">Credibility Token Signals</div>
+                                <div class="token-pills" id="credibility-signals-list"></div>
+                            </div>
+                            <div class="signal-panel">
+                                <div class="signal-panel-title">Political Bias Token Signals</div>
+                                <div class="token-pills" id="bias-signals-list"></div>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="ai-block">
-                        <h4>Analysis Verdict & Context</h4>
-                        <p id="ai-verdict-reason">Analyzing...</p>
+                    <div class="ml-block">
+                        <h4>Stylometric Feature Vector</h4>
+                        <div class="stylometry-grid" id="stylometry-grid"></div>
                     </div>
 
-                    <div class="ai-block">
-                        <h4>Trustworthiness Markers</h4>
-                        <div class="markers-grid" id="ai-markers-list">
-                            <!-- Markers added dynamically -->
-                        </div>
+                    <div class="ml-block">
+                        <h4>Extractive Key Sentences (TF-IDF Cosine Centrality)</h4>
+                        <div class="sentences-list" id="key-sentences-list"></div>
+                    </div>
+
+                    <div class="ml-block">
+                        <h4>Measured Linguistic Indicators</h4>
+                        <div class="flags-list" id="linguistic-flags-list"></div>
                     </div>
                 </div>
             </div>
@@ -743,6 +907,50 @@
 
     <script>
         const API_URL = '/api/analyze';
+
+        const SAMPLES = {
+            real: "Federal regulators published updated guidance on grid reliability following a six-month technical review. According to the published report, data collected across 18 regional utilities underwent independent statistical verification. Officials stated during a press briefing that implementation timelines will be phased in over three fiscal quarters, with a public comment period open until next month.",
+            fake: "SHOCKING LEAK: Secret task force documents expose hidden plan to shut down neighborhood power grids next week! Anonymous insiders who fear for their safety say mainstream reporters were ordered to delete every trace of the story. SHARE THIS IMMEDIATELY before censors scrub it from the internet forever!",
+            left: "Lawmakers must tax extreme billionaire wealth and corporate windfalls to rebuild universal public services. Universal single-payer healthcare and strong collective bargaining rights are essential for working families. Progressive economists emphasize that equitable public investment grows the economy from the bottom up.",
+            right: "Lowering corporate and marginal income tax rates unleashes private capital, spurs entrepreneurship, and creates durable jobs. Cutting burdensome federal regulations removes red tape holding back small businesses and domestic energy production. Free-market economists argue that private enterprise drives lasting prosperity."
+        };
+
+        async function loadModelTelemetry() {
+            const strip = document.getElementById('telemetry-strip');
+            try {
+                const res = await fetch('/api/model-info');
+                if (!res.ok) return;
+                const info = await res.json();
+                const cred = info.tasks?.credibility;
+                const bias = info.tasks?.political_bias;
+                strip.innerHTML = '';
+                const items = [
+                    `Credibility: ${cred?.selected_model || 'ML'} (Acc ${(cred?.test_accuracy * 100).toFixed(1)}%)`,
+                    `Bias: ${bias?.selected_model || 'ML'} (Acc ${(bias?.test_accuracy * 100).toFixed(1)}%)`,
+                    `Features: ${cred?.feature_count || '--'} Credibility / ${bias?.feature_count || '--'} Bias`,
+                    `scikit-learn ${info.scikit_learn_version || ''}`
+                ];
+                items.forEach(text => {
+                    const chip = document.createElement('span');
+                    chip.className = 'telemetry-chip';
+                    chip.textContent = text;
+                    strip.appendChild(chip);
+                });
+            } catch (_) {
+                strip.textContent = '';
+            }
+        }
+
+        function loadSample(key) {
+            const input = document.getElementById('article-input');
+            input.value = SAMPLES[key] || '';
+            updateCharCount();
+        }
+
+        function updateCharCount() {
+            const len = document.getElementById('article-input').value.length;
+            document.getElementById('char-counter').textContent = `${len} characters`;
+        }
 
         async function submitAnalysis() {
             const textInput = document.getElementById('article-input');
@@ -753,7 +961,6 @@
                 return;
             }
 
-            // Set Loading state
             const btnSpinner = document.getElementById('btn-spinner');
             const btnText = document.getElementById('btn-text');
             const btnIcon = document.getElementById('btn-icon');
@@ -761,15 +968,13 @@
 
             btnSpinner.style.display = 'inline-block';
             btnIcon.style.display = 'none';
-            btnText.innerText = 'Analyzing Content...';
+            btnText.textContent = 'Running ML Pipeline...';
             analyzeBtn.disabled = true;
 
             try {
                 const response = await fetch(API_URL, {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ text: articleText })
                 });
 
@@ -779,51 +984,42 @@
                 }
 
                 const data = await response.json();
-                
-                // Show results
                 displayResults(data);
-
             } catch (error) {
                 console.error(error);
                 alert(`Error: ${error.message}`);
             } finally {
-                // Restore button state
                 btnSpinner.style.display = 'none';
                 btnIcon.style.display = 'block';
-                btnText.innerText = 'Analyze Article';
+                btnText.textContent = 'Run ML Analysis';
                 analyzeBtn.disabled = false;
             }
         }
 
         function displayResults(data) {
-            // Hide Input View, Show Results View
             document.getElementById('input-view').style.display = 'none';
             const resultsView = document.getElementById('results-view');
             resultsView.style.display = 'flex';
-            resultsView.style.animation = 'fadeInUp 0.8s ease';
 
-            // 1. Truth Score
+            // 1. Credibility
             const scorePercent = data.truth_score;
-            document.getElementById('truth-percentage').innerText = `${scorePercent}%`;
-            
-            const radialFill = document.getElementById('radial-gauge-fill');
-            // Circular circumference = 2 * PI * r = 2 * 3.14159 * 60 = 377
+            document.getElementById('truth-percentage').textContent = `${scorePercent}%`;
             const offset = 377 - (377 * scorePercent) / 100;
-            radialFill.style.strokeDashoffset = offset;
+            document.getElementById('radial-gauge-fill').style.strokeDashoffset = offset;
 
-            // Verdict badge
             const verdictBadge = document.getElementById('verdict-badge');
-            verdictBadge.innerText = data.prediction;
-            if (data.prediction === 'REAL') {
-                verdictBadge.className = 'verdict-badge badge-real';
-            } else {
-                verdictBadge.className = 'verdict-badge badge-fake';
-            }
+            verdictBadge.textContent = data.prediction;
+            verdictBadge.className = data.prediction === 'REAL'
+                ? 'verdict-badge badge-real'
+                : 'verdict-badge badge-fake';
+
+            const probs = data.credibility_probabilities || { REAL: scorePercent, FAKE: 100 - scorePercent };
+            document.getElementById('cred-probs-line').textContent = `Real: ${probs.REAL}% • Fake: ${probs.FAKE}%`;
 
             // 2. Sentiment
             const sentiment = data.sentiment;
             const sentimentBadge = document.getElementById('sentiment-badge');
-            sentimentBadge.innerText = sentiment.label;
+            sentimentBadge.textContent = sentiment.label;
             if (sentiment.label === 'POSITIVE') {
                 sentimentBadge.style.background = 'rgba(16, 185, 129, 0.12)';
                 sentimentBadge.style.color = '#10b981';
@@ -838,90 +1034,144 @@
                 sentimentBadge.style.border = '1px solid rgba(245, 158, 11, 0.3)';
             }
 
-            document.getElementById('sent-pos-val').innerText = `${sentiment.details.pos}%`;
+            document.getElementById('sent-pos-val').textContent = `${sentiment.details.pos}%`;
             document.getElementById('sent-pos-fill').style.width = `${sentiment.details.pos}%`;
-            
-            document.getElementById('sent-neu-val').innerText = `${sentiment.details.neu}%`;
+            document.getElementById('sent-neu-val').textContent = `${sentiment.details.neu}%`;
             document.getElementById('sent-neu-fill').style.width = `${sentiment.details.neu}%`;
-            
-            document.getElementById('sent-neg-val').innerText = `${sentiment.details.neg}%`;
+            document.getElementById('sent-neg-val').textContent = `${sentiment.details.neg}%`;
             document.getElementById('sent-neg-fill').style.width = `${sentiment.details.neg}%`;
+            document.getElementById('sent-compound-line').textContent = `Compound score: ${sentiment.score >= 0 ? '+' : ''}${sentiment.score}`;
 
-            // 3. Bias
+            // 3. Political Bias
             const bias = data.bias;
-            const biasBadge = document.getElementById('bias-badge');
-            biasBadge.innerText = `${bias.label} (${bias.probabilities[bias.label]}%)`;
-            
-            // Calculate pointer percentage
-            // Left is 0-25%, Center is 25-75%, Right is 75-100%
-            let pointerPosition = 50; // default Center
+            document.getElementById('bias-badge').textContent = `${bias.label} (${bias.probabilities[bias.label]}%)`;
+            document.getElementById('bias-probs-line').textContent =
+                `Left: ${bias.probabilities.LEFT}% • Center: ${bias.probabilities.CENTER}% • Right: ${bias.probabilities.RIGHT}%`;
+
+            let pointerPosition = 50;
             if (bias.label === 'LEFT') {
-                pointerPosition = 15 + (bias.probabilities.LEFT / 100) * 20; // range 15% - 35%
+                pointerPosition = 12 + (1 - bias.probabilities.LEFT / 100) * 20;
             } else if (bias.label === 'RIGHT') {
-                pointerPosition = 65 + (bias.probabilities.RIGHT / 100) * 20; // range 65% - 85%
+                pointerPosition = 68 + (bias.probabilities.RIGHT / 100) * 20;
             } else {
-                // Center: weight center vs left/right
-                const leftWeight = bias.probabilities.LEFT;
-                const rightWeight = bias.probabilities.RIGHT;
-                const difference = rightWeight - leftWeight;
-                pointerPosition = 50 + (difference / 100) * 25; // range 37.5% - 62.5%
+                const diff = bias.probabilities.RIGHT - bias.probabilities.LEFT;
+                pointerPosition = 50 + (diff / 100) * 25;
             }
             document.getElementById('bias-pointer').style.left = `${pointerPosition}%`;
 
-            // 4. AI Breakdown
-            const ai = data.ai_breakdown;
-            document.getElementById('ai-summary').innerText = ai.summary;
-            document.getElementById('ai-verdict-reason').innerText = ai.verdict_reason;
+            // 4. Core ML Insights
+            const ml = data.ml_insights;
+            document.getElementById('ml-pipeline-summary').textContent = ml.pipeline_summary;
+            document.getElementById('ml-engine-tag').textContent =
+                `${ml.models.credibility_model} + ${ml.models.sentiment_engine}`;
 
-            // Claims list
-            const claimsList = document.getElementById('ai-claims-list');
-            claimsList.innerHTML = '';
-            ai.claims.forEach(c => {
-                const item = document.createElement('div');
-                item.className = 'claim-item';
-                
-                const verdictClass = c.verdict.toLowerCase() === 'verified' 
-                    ? 'status-verified' 
-                    : (c.verdict.toLowerCase() === 'suspicious' ? 'status-suspicious' : 'status-unverified');
-                
-                item.innerHTML = `
-                    <span class="claim-text">"${c.claim}"</span>
-                    <span class="claim-status ${verdictClass}">${c.verdict}</span>
-                `;
-                claimsList.appendChild(item);
+            // Credibility Token Signals
+            const credSignalsEl = document.getElementById('credibility-signals-list');
+            credSignalsEl.innerHTML = '';
+            if (!ml.credibility_signals.length) {
+                const empty = document.createElement('span');
+                empty.className = 'token-pill pill-bias';
+                empty.textContent = 'No strong n-gram signals';
+                credSignalsEl.appendChild(empty);
+            } else {
+                ml.credibility_signals.forEach(sig => {
+                    const pill = document.createElement('span');
+                    pill.className = `token-pill ${sig.direction === 'REAL' ? 'pill-real' : 'pill-fake'}`;
+                    pill.textContent = `${sig.term} (${sig.direction} ${sig.weight.toFixed(3)})`;
+                    credSignalsEl.appendChild(pill);
+                });
+            }
+
+            // Bias Token Signals
+            const biasSignalsEl = document.getElementById('bias-signals-list');
+            biasSignalsEl.innerHTML = '';
+            if (!ml.bias_signals.length) {
+                const empty = document.createElement('span');
+                empty.className = 'token-pill pill-bias';
+                empty.textContent = 'Balanced lexical profile';
+                biasSignalsEl.appendChild(empty);
+            } else {
+                ml.bias_signals.forEach(sig => {
+                    const pill = document.createElement('span');
+                    pill.className = 'token-pill pill-bias';
+                    pill.textContent = `${sig.term} (+${sig.weight.toFixed(3)})`;
+                    biasSignalsEl.appendChild(pill);
+                });
+            }
+
+            // Stylometric Grid
+            const stylo = ml.stylometric_profile;
+            const styloGrid = document.getElementById('stylometry-grid');
+            styloGrid.innerHTML = '';
+            const metricItems = [
+                { label: 'Word Count', val: stylo.word_count },
+                { label: 'Sentences', val: stylo.sentence_count },
+                { label: 'Lexical Diversity', val: `${(stylo.lexical_diversity * 100).toFixed(0)}%` },
+                { label: 'ALL-CAPS Words', val: `${(stylo.all_caps_word_ratio * 100).toFixed(1)}%` },
+                { label: 'Exclamation / 100ch', val: stylo.exclamation_density.toFixed(2) },
+                { label: 'Numeric / 100ch', val: stylo.digit_density.toFixed(2) },
+                { label: 'Attribution Cues', val: `${(stylo.attribution_cue_ratio * 100).toFixed(1)}%` },
+                { label: 'Sensational Cues', val: `${(stylo.sensational_cue_ratio * 100).toFixed(1)}%` },
+            ];
+            metricItems.forEach(m => {
+                const box = document.createElement('div');
+                box.className = 'metric-box';
+                const lbl = document.createElement('div');
+                lbl.className = 'metric-box-label';
+                lbl.textContent = m.label;
+                const val = document.createElement('div');
+                val.className = 'metric-box-value';
+                val.textContent = String(m.val);
+                box.appendChild(lbl);
+                box.appendChild(val);
+                styloGrid.appendChild(box);
             });
 
-            // Markers list
-            const markersList = document.getElementById('ai-markers-list');
-            markersList.innerHTML = '';
-            ai.trustworthiness_markers.forEach(m => {
+            // Key Sentences
+            const sentencesList = document.getElementById('key-sentences-list');
+            sentencesList.innerHTML = '';
+            ml.key_sentences.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'sentence-item';
+                const txt = document.createElement('span');
+                txt.className = 'sentence-text';
+                txt.textContent = `"${item.sentence}"`;
+                const badge = document.createElement('span');
+                badge.className = 'centrality-badge';
+                badge.textContent = `Centrality ${item.centrality.toFixed(2)}`;
+                row.appendChild(txt);
+                row.appendChild(badge);
+                sentencesList.appendChild(row);
+            });
+
+            // Linguistic Flags
+            const flagsList = document.getElementById('linguistic-flags-list');
+            flagsList.innerHTML = '';
+            ml.linguistic_flags.forEach(flag => {
                 const item = document.createElement('div');
-                item.className = 'marker-item';
-                
-                const iconColor = data.prediction === 'REAL' ? '#00f2fe' : '#ff007f';
-                const iconPath = data.prediction === 'REAL' 
-                    ? 'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z' // Checkmark
-                    : 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z'; // Warning
-                
-                item.innerHTML = `
-                    <svg viewBox="0 0 24 24" fill="${iconColor}">
-                        <path d="${iconPath}"></path>
-                    </svg>
-                    <span>${m}</span>
-                `;
-                markersList.appendChild(item);
+                item.className = 'flag-item';
+                const dot = document.createElement('span');
+                dot.className = 'flag-dot';
+                dot.style.background = flag.polarity === 'positive'
+                    ? '#00f2fe'
+                    : (flag.polarity === 'warning' ? '#ff007f' : '#f59e0b');
+                const txt = document.createElement('span');
+                txt.textContent = flag.label;
+                item.appendChild(dot);
+                item.appendChild(txt);
+                flagsList.appendChild(item);
             });
         }
 
         function resetAnalysis() {
             document.getElementById('article-input').value = '';
+            updateCharCount();
             document.getElementById('input-view').style.display = 'block';
             document.getElementById('results-view').style.display = 'none';
-            
-            // Reset radial gauge offset
-            const radialFill = document.getElementById('radial-gauge-fill');
-            radialFill.style.strokeDashoffset = 377;
+            document.getElementById('radial-gauge-fill').style.strokeDashoffset = 377;
         }
+
+        loadModelTelemetry();
     </script>
 </body>
 </html>

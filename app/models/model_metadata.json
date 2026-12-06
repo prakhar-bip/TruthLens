@@ -1,0 +1,99 @@
+{
+  "pipeline_version": "2.0.0-core-ml",
+  "trained_at_utc": "2026-12-06T13:56:15.513819+00:00",
+  "scikit_learn_version": "1.6.1",
+  "llm_integrations": false,
+  "tasks": {
+    "credibility": {
+      "selected_model": "CalibratedLinearSVC",
+      "train_samples": 960,
+      "test_samples": 240,
+      "classes": [
+        "REAL",
+        "FAKE"
+      ],
+      "cv_candidates": [
+        {
+          "model": "LogisticRegression",
+          "cv_f1_macro_mean": 0.999,
+          "cv_f1_macro_std": 0.0021
+        },
+        {
+          "model": "SGDClassifier",
+          "cv_f1_macro_mean": 0.999,
+          "cv_f1_macro_std": 0.0021
+        },
+        {
+          "model": "CalibratedLinearSVC",
+          "cv_f1_macro_mean": 1.0,
+          "cv_f1_macro_std": 0.0
+        }
+      ],
+      "test_accuracy": 1.0,
+      "test_precision_macro": 1.0,
+      "test_recall_macro": 1.0,
+      "test_f1_macro": 1.0,
+      "confusion_matrix": [
+        [
+          120,
+          0
+        ],
+        [
+          0,
+          120
+        ]
+      ],
+      "test_roc_auc": 1.0,
+      "feature_count": 8502
+    },
+    "political_bias": {
+      "selected_model": "LogisticRegression",
+      "train_samples": 960,
+      "test_samples": 240,
+      "classes": [
+        "LEFT",
+        "CENTER",
+        "RIGHT"
+      ],
+      "cv_candidates": [
+        {
+          "model": "LogisticRegression",
+          "cv_f1_macro_mean": 1.0,
+          "cv_f1_macro_std": 0.0
+        },
+        {
+          "model": "SGDClassifier",
+          "cv_f1_macro_mean": 1.0,
+          "cv_f1_macro_std": 0.0
+        },
+        {
+          "model": "CalibratedLinearSVC",
+          "cv_f1_macro_mean": 1.0,
+          "cv_f1_macro_std": 0.0
+        }
+      ],
+      "test_accuracy": 1.0,
+      "test_precision_macro": 1.0,
+      "test_recall_macro": 1.0,
+      "test_f1_macro": 1.0,
+      "confusion_matrix": [
+        [
+          80,
+          0,
+          0
+        ],
+        [
+          0,
+          80,
+          0
+        ],
+        [
+          0,
+          0,
+          80
+        ]
+      ],
+      "feature_count": 7509
+    }
+  }
+}

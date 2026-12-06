@@ -1,148 +1,120 @@
-# 🔍 TruthLens: AI News Credibility & Bias Analyzer
+# 🔍 TruthLens: Core ML News Credibility & Bias Analyzer
 
-TruthLens is a high-fidelity, end-to-end AI/ML web application designed to help users evaluate, fact-check, and analyze online articles. By pasting text into the interface, users receive an instant credibility rating, sentiment distribution, political lean analysis, and a structured AI fact-check breakdown.
-
-This repository represents the graduation/capstone project for the machine learning and web application course.
+TruthLens is an end-to-end **pure Core Machine Learning & Classical NLP** web application for evaluating news articles. It uses scikit-learn pipelines, stylometric feature engineering, VADER sentiment analysis, linear feature attribution, and unsupervised TF-IDF sentence centrality — with **zero LLMs or external generative APIs** — and is configured for one-click deployment on **Render** and **Vercel**.
 
 ---
 
-## 🛠️ Tech Stack Used
+## 🛠️ Tech Stack
 
-TruthLens is built using a modern, lightweight, and robust stack across the machine learning pipeline, backend API, and frontend interface:
+### 1. Core Machine Learning & Classical NLP
+* **scikit-learn (`1.6.1`)**: Full raw-text `Pipeline` + `FeatureUnion` combining:
+  * **Word N-Gram TF-IDF** (`1-2` n-grams with sublinear TF scaling)
+  * **Character N-Gram TF-IDF** (`3-5` `char_wb` n-grams to capture punctuation/morphological patterns)
+  * **Stylometric Feature Engineering** (`StylometricTransformer` + `StandardScaler` extracting 11 quantitative linguistic features: log word count, average word/sentence length, lexical diversity, uppercase ratio, all-caps word ratio, exclamation/question/digit densities, and sensational/attribution cue ratios)
+  * **Stratified 5-Fold Cross-Validation Model Selection**: Evaluates `LogisticRegression`, `SGDClassifier`, and `CalibratedClassifierCV(LinearSVC)` and exports the highest-performing pipeline per task.
+* **NLTK (`SnowballStemmer` + bundled `VADER`)**: Offline-safe stemming (`text_processor.py`) and lexicon-based sentiment polarity scoring (`app/nltk_data/sentiment/vader_lexicon.zip`).
+* **Linear Explainability & Extractive Centrality**:
+  * Computes per-token contributions (`x_tfidf * coef`) to expose the exact n-grams driving Credibility and Political Bias predictions.
+  * Ranks key sentences using unsupervised TF-IDF cosine similarity to the document centroid.
+* **Joblib & NumPy / SciPy**: Compressed pipeline serialization (`.joblib`) and numerical computation.
 
-### 1. Core Languages
-* **Python (v3.13.5)**: Core language for data engineering, ML training, and backend services.
-* **HTML5 / CSS3**: Markup and custom styling for the web dashboard.
-* **JavaScript (ES6+)**: Handles frontend client logic, API calls, dynamic chart animations, and gauge updates.
+### 2. Backend & API
+* **FastAPI**: REST API (`/api/analyze`, `/api/health`, `/api/model-info`) and HTML dashboard delivery.
+* **Uvicorn**: ASGI server for local execution and Render hosting.
+* **Pydantic**: Strict request payload validation (`10`–`25,000` characters).
 
-### 2. Machine Learning & Natural Language Processing (NLP)
-* **scikit-learn**: Used to build and train the TF-IDF feature extractors and Logistic Regression classifiers.
-* **NLTK (Natural Language Toolkit)**: Orchestrates the NLP preprocessing pipeline (tokenization, wordnet lemmatization, stopword extraction) and VADER sentiment intensity analysis.
-* **pandas & numpy**: Used for data loading, dataset cleaning, structuring, and exploratory data analysis (EDA).
-* **pickle**: Serialization format used to export and load trained models and vectorizers.
+### 3. Frontend
+* **HTML5 / Vanilla CSS3 / ES6+ JavaScript**: Dark glassmorphic single-page dashboard featuring a radial Truth Score gauge, VADER sentiment split bars, Political Lean slider, ML token-weight pills, stylometric telemetry grid, and extractive key sentences.
 
-### 3. Backend & API Services
-* **FastAPI**: A high-performance web framework for building APIs with Python, utilized for routing and handling prediction payloads.
-* **Uvicorn**: ASGI server implementation for running the FastAPI application.
-* **Pydantic**: Data validation and settings management using python type annotations for API request payloads.
-* **python-dotenv**: Handles local environment configuration loading (e.g. OpenAI keys).
-
-### 4. Third-Party Integrations
-* **OpenAI API (GPT-3.5-Turbo)**: Performs structured semantic fact-checking and generates summary reports. Falls back gracefully to local heuristic analysis if credentials are not configured.
-
-### 5. Web Interface & Design
-* **Vanilla CSS**: Premium dark-mode user interface designed with a modern glassmorphic look, radial backdrop blur filters, gradient accents, flexbox/grid layouts, and micro-animations.
-* **Google Fonts**: Custom typography using *Outfit* (headings) and *Inter* (body text).
-* **Inline SVG**: Dynamic, scalable graphical icons and animated radial gauges.
-
-### 6. Testing & Development Tooling
-* **pytest**: Runs the automated unit test suite.
-* **Starlette TestClient**: Simulates API client calls inside testing environments.
-
----
-
-## 🚀 Core Features
-
-- **Credibility & Truth Score**: A binary classifier (Real vs. Fake) trained on TF-IDF features using a Logistic Regression model. Returns a live `0-100%` credibility rating.
-- **Sentiment Analysis**: Computes positive, neutral, and negative sentiment distribution using NLTK's VADER Sentiment Intensity Analyzer.
-- **Political Bias Classification**: A multi-class classifier (Left vs. Center vs. Right) that identifies the political lean of the text.
-- **AI-Powered Fact-Checking**: Automatically extracts key claims and generates summaries/verdicts. Integrates with the OpenAI API (with a robust rule-based local fallback if no API key is provided).
-- **Premium Glassmorphic Interface**: A responsive, dark-mode single-page dashboard featuring radial gauges, glowing buttons, interactive political sliders, and custom typography.
+### 4. Testing & Deployment
+* **pytest** & **Starlette `TestClient`**: Tests preprocessing, stylometric features, ML inference & explainability, API routes, Vercel ASGI entrypoint, and end-to-end pipeline training roundtrips.
+* **Render (`render.yaml`)** & **Vercel (`vercel.json` + `api/index.py`)**: Production-ready deployment configurations.
 
 ---
 
 ## 📁 Project Structure
 
-The project has been organized according to the following architecture:
-
 ```text
 truthlens/
+├── api/
+│   └── index.py                      # Vercel serverless ASGI entrypoint
 ├── app/
-│   ├── main.py              # FastAPI application & entry point
-│   ├── models/              # Trained ML models (Pickle files)
-│   │   ├── classification_model.pkl
-│   │   ├── vectorizer.pkl
-│   │   ├── bias_model.pkl
-│   │   └── bias_vectorizer.pkl
-│   ├── services/            # Core business logic (Analyzer engine)
-│   │   └── analyzer.py
-│   ├── utils/               # Shared helper utilities (NLP Preprocessing)
-│   │   └── text_processor.py
-│   └── __init__.py
-├── data/                    # Synthetic training datasets
-│   ├── generate_data.py     # Dataset generator script
-│   ├── news_dataset.csv     # Real/Fake news data (300 samples)
-│   └── bias_dataset.csv     # Political bias data (300 samples)
-├── frontend/                # Static files & Web UI
-│   └── index.html           # Main web dashboard interface
-├── notebooks/               # Model development and research
-│   └── model_training.ipynb # Jupyter notebook documenting EDA and ML training
-├── tests/                   # Pytest suite
-│   └── test_app.py          # API and unit tests
-├── .gitignore               # Ignored local configurations and caches
-├── requirements.txt         # Dependencies list
-└── README.md                # Project documentation
+│   ├── main.py                       # FastAPI app & routes
+│   ├── ml/
+│   │   ├── features.py               # TextCleaner & StylometricTransformer
+│   │   └── train.py                  # Training, 5-fold CV & export CLI
+│   ├── models/
+│   │   ├── credibility_pipeline.joblib
+│   │   ├── bias_pipeline.joblib
+│   │   └── model_metadata.json
+│   ├── nltk_data/
+│   │   └── sentiment/
+│   │       └── vader_lexicon.zip     # Bundled offline VADER lexicon
+│   ├── services/
+│   │   └── analyzer.py               # ML inference & explainability service
+│   └── utils/
+│       └── text_processor.py         # Offline SnowballStemmer + sentence splitter
+├── data/
+│   ├── generate_data.py              # Deterministic corpus generator (1,200 rows/task)
+│   ├── news_dataset.csv
+│   └── bias_dataset.csv
+├── frontend/
+│   └── index.html                    # Web UI dashboard
+├── notebooks/
+│   └── model_training.ipynb          # Notebook wrapper & metrics exploration
+├── tests/
+│   └── test_app.py                   # Automated test suite
+├── render.yaml                       # Render Blueprint config
+├── vercel.json                       # Vercel Serverless config
+├── .vercelignore
+├── requirements.txt                  # Production dependencies (Core ML + FastAPI)
+├── requirements-dev.txt              # Testing & notebook dependencies
+└── README.md
 ```
 
 ---
 
-## 🤖 Machine Learning Models
+## ⚙️ Local Setup & Running
 
-Model details and metrics can be reviewed in the Jupyter Notebook: [model_training.ipynb](file:///c:/Users/prakh/OneDrive/Desktop/TruthLens/notebooks/model_training.ipynb).
-
-| Classifier | Algorithm | Features | Training Accuracy | Evaluation |
-| :--- | :--- | :--- | :--- | :--- |
-| **Credibility (Real/Fake)** | Logistic Regression | TF-IDF (5,000 max features) | `100.0%` | Tested on synthetic test split |
-| **Political Bias (L/C/R)** | Multinomial Logistic Regression | TF-IDF (5,000 max features) | `100.0%` | Tested on synthetic test split |
-
-*Note: Models are trained on balanced, clean synthetic corpora specifically engineered to represent distinct writing styles, clickbait patterns, and political vocabularies.*
-
----
-
-## ⚙️ Installation & Setup
-
-### 1. Clone & Set Up Directory
-Navigate to the root directory in your terminal:
+### 1. Install Dependencies
 ```bash
-cd TruthLens
+pip install -r requirements-dev.txt
 ```
+*(For production-only inference + training without test/notebook tools, `pip install -r requirements.txt` is sufficient.)*
 
-### 2. Install Dependencies
-Install all required libraries listed in `requirements.txt`:
+### 2. Regenerate Datasets & Train the Core ML Pipelines (Optional)
+Pre-trained `.joblib` pipelines are already committed in `app/models/`. To regenerate data and retrain from scratch:
 ```bash
-pip install -r requirements.txt
+python data/generate_data.py
+python -m app.ml.train
 ```
 
-### 3. Download NLTK Corpora
-Run the following helper command to cache stopwords, wordnet, and the sentiment lexicon locally:
-```bash
-python -c "import nltk; nltk.download('wordnet'); nltk.download('stopwords'); nltk.download('punkt'); nltk.download('vader_lexicon')"
-```
-
-### 4. Configure Environment (Optional)
-If you wish to use live OpenAI fact-checking instead of the simulated fallback analyzer, create a `.env` file in the root directory:
-```env
-OPENAI_API_KEY=your-openai-api-key-here
-```
-
----
-
-## 🖥️ Running the Application
-
-Start the FastAPI local development server using Uvicorn:
+### 3. Run the Application
 ```bash
 uvicorn app.main:app --reload
 ```
+* **Dashboard UI**: `http://127.0.0.1:8000`
+* **API Health Check**: `http://127.0.0.1:8000/api/health`
+* **Model Telemetry**: `http://127.0.0.1:8000/api/model-info`
+* **Interactive Swagger Docs**: `http://127.0.0.1:8000/docs`
 
-Once running, navigate to the web interface in your browser:
-* **Web UI Dashboard**: [http://127.0.0.1:8000](http://127.0.0.1:8000)
-* **Interactive API Documentation**: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+### 4. Run Tests
+```bash
+python -m pytest tests/ -v
+```
 
 ---
 
-## 🧪 Running Unit Tests
+## ☁️ Deployment
 
-Run the test suite using pytest via the python module runner (adds CWD to PYTHONPATH):
-```bash
-python -m pytest tests/
-```
+### Deploy on Render
+This repository includes a `render.yaml` Blueprint:
+1. Push your repository to GitHub.
+2. Open the [Render Dashboard](https://render.com/), choose **New -> Blueprint**, and connect your repo.
+3. Render automatically reads `render.yaml`, installs `requirements.txt`, executes `python -m app.ml.train`, and starts Uvicorn on `$PORT` with `/api/health` health checks.
+
+### Deploy on Vercel
+This repository includes `vercel.json`, `api/index.py`, and `.vercelignore` with slim dependencies and an offline-bundled VADER lexicon (zero runtime filesystem writes or downloads):
+1. Push your repository to GitHub.
+2. Import the repository in the [Vercel Dashboard](https://vercel.com/) (or run `vercel --prod` with the Vercel CLI).
+3. Vercel routes all traffic through `api/index.py` using `@vercel/python`, serving both the frontend dashboard (`/`) and the FastAPI endpoints (`/api/*`).
